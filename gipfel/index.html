@@ -109,11 +109,14 @@ function bilder(c){const q=c.q,takt=Math.floor(Date.now()/6e5);
  if(q.art==='rimini'){const u='https://www.meteogiuliacci.it/webcam/rimini';return hell(c)?[[u+'.jpg?'+takt,'Neustes Bild']]:[15,14,13].map(h=>[`${u}/hour${h}.jpg?${takt}`,`Tageslichtbild von ${h}.00 Uhr`])}
  return [[q.url+'?'+takt,'Neustes Bild, Datum im Bild']]}
 function lade(a){const c=C.find(x=>'k-'+x.id===a.id),b=a.querySelector('.p');if(!c||c.q.art==='rahmen')return;const L=bilder(c),z=a.querySelector('.z');let i=0;
- const neu=new Image();neu.alt=c.name;neu.onload=()=>{const alt=b.querySelector('img'),x=alt?b.scrollLeft:null;b.replaceChildren(neu);z.textContent=L[i][1];b.classList.remove('leer');b.scrollLeft=x??(c.x||0)*(b.scrollWidth-b.clientWidth)};
+ const neu=new Image();neu.alt=c.name;neu.onload=()=>{const alt=b.querySelector('img'),x=alt?b.scrollLeft:null;b.replaceChildren(neu);z.textContent=L[i][1];b.classList.remove('leer');passt(b);b.scrollLeft=x??(c.x||0)*(b.scrollWidth-b.clientWidth)};
  neu.onerror=()=>{if(++i<L.length)neu.src=L[i][0];else if(!b.querySelector('img')){b.classList.add('leer');b.textContent='Kamera liefert gerade kein Bild';z.textContent=''}};neu.src=L[0][0]}
 const gesehen=new Set(),auge=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||gesehen.has(e.target))return;gesehen.add(e.target);auge.unobserve(e.target);
  const c=C.find(x=>'k-'+x.id===e.target.id);if(c.q.art==='rahmen'){const b=e.target.querySelector('.p');b.innerHTML=`<iframe title="${esc(c.name)}" src="${esc(c.q.url)}" allow="autoplay" tabindex="-1"></iframe>`;passt(b)}else lade(e.target)}),{rootMargin:'500px'});
-const passt=b=>{const f=b.querySelector('iframe');if(f){const s=Math.max(b.clientWidth/720,b.clientHeight/405);f.style.transform=`translate(-50%,-50%) scale(${s})`}};
+// Ausschnitt [x0,y0,x1,y1] als Anteile, füllt die Kachel ohne Verzerrung
+const schnitt=(b,q)=>{const m=b.querySelector('img');if(!m||!q||!m.naturalWidth)return;const [x0,y0,x1,y1]=q,iw=m.naturalWidth,ih=m.naturalHeight,W=b.clientWidth,H=b.clientHeight,s=Math.max(W/((x1-x0)*iw),H/((y1-y0)*ih)),w=iw*s,h=ih*s;
+ const k=(v,a)=>Math.min(0,Math.max(a,v));m.style.cssText=`inset:auto;left:${k(W/2-(x0+x1)/2*w,W-w)}px;top:${k(H/2-(y0+y1)/2*h,H-h)}px;width:${w}px!important;height:${h}px!important`};
+const passt=b=>{const c=C.find(x=>'k-'+x.id===b.parentNode.id);schnitt(b,c&&c.q.c);const f=b.querySelector('iframe');if(f){const s=Math.max(b.clientWidth/720,b.clientHeight/405);f.style.transform=`translate(-50%,-50%) scale(${s})`}};
 const min=m=>m>=9999?'Flug, Fähre':'ca. '+(m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'');
 let f=null,o='wetter',gew=false;const wort=window.WORT={2:'Klar',1:'Wechselnd',0:'Bedeckt'};
 const karte=c=>{const a=document.createElement('article');a.id='k-'+c.id;const bm=A==='gipfel';
